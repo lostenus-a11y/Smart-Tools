@@ -5,7 +5,7 @@ description = "Smart Tools backend: auth, calculator, translator, algebra/geomet
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.115",
+    "fastapi[standard]>=0.115",
     "uvicorn[standard]>=0.30",
     "pydantic[email]>=2.7",
     "python-jose[cryptography]>=3.3",
