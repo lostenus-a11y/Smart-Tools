@@ -27,13 +27,19 @@ def _get(name: str, default: str | None = None) -> str | None:
     return value
 
 
+def _default_database_url() -> str:
+    """Prefer the persistent /data volume on Fly.io if it exists and is writable."""
+    if os.path.isdir("/data") and os.access("/data", os.W_OK):
+        return "sqlite+aiosqlite:////data/app.db"
+    return "sqlite+aiosqlite:///./smart_tools.db"
+
+
 def load_settings() -> Settings:
     return Settings(
         jwt_secret=_get("JWT_SECRET", "dev-insecure-change-me") or "dev-insecure-change-me",
         jwt_algorithm="HS256",
         access_token_expire_minutes=int(_get("JWT_EXPIRE_MINUTES", "10080") or 10080),
-        database_url=_get("DATABASE_URL", "sqlite+aiosqlite:///./smart_tools.db")
-        or "sqlite+aiosqlite:///./smart_tools.db",
+        database_url=_get("DATABASE_URL", _default_database_url()) or _default_database_url(),
         gmail_user=_get("GMAIL_USER"),
         gmail_app_password=_get("GMAIL_APP_PASSWORD"),
         smtp_host=_get("SMTP_HOST", "smtp.gmail.com") or "smtp.gmail.com",
